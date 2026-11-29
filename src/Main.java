@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Scanner;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.time.LocalTime;
 
 public class Main {
 
@@ -118,6 +119,48 @@ public class Main {
         }
         System.out.println("Tiempo libre: " + v.getAgenda().getTiempoLibre(fecha) + " min");
     }
+    private static LocalTime leerHora(Scanner teclado, String mensaje) {
+        while (true) {
+            System.out.print(mensaje + " (hh:mm): ");
+            try {
+                return LocalTime.parse(teclado.nextLine().trim());
+            } catch (DateTimeParseException e) {
+                System.out.println("Hora no válida.");
+            }
+        }
+    }
+
+    private static void pedirCita(Scanner teclado, Clinica clinica, LocalDateTime ahora)
+            throws ArgumentoException, ClinicaException {
+        int tipo = leerEntero(teclado, "Tipo (1 = Consulta, 2 = Cirugía): ");
+        String codigo = leerTexto(teclado, "Código del veterinario: ");
+        Veterinario v = clinica.buscarVeterinario(codigo);
+        if (v == null) {
+            throw new ClinicaException("No existe el veterinario " + codigo);
+        }
+        String idMascota = leerTexto(teclado, "Identificador de la mascota: ");
+        Mascota m = clinica.buscarMascota(idMascota);
+        if (m == null) {
+            throw new ClinicaException("No existe la mascota " + idMascota);
+        }
+        LocalDate fecha = leerFecha(teclado, "Fecha");
+        LocalTime hora = leerHora(teclado, "Hora de inicio");
+
+        CitaVeterinaria cita;
+        if (tipo == 1) {
+            String motivo = leerTexto(teclado, "Motivo: ");
+            cita = new Consulta(m, v, fecha, hora, motivo);
+        } else if (tipo == 2) {
+            int duracion = leerEntero(teclado, "Duración en minutos: ");
+            String intervencion = leerTexto(teclado, "Intervención: ");
+            cita = new Cirugia(m, v, fecha, hora, duracion, intervencion);
+        } else {
+            System.out.println("Tipo no válido.");
+            return;
+        }
+        clinica.programar(cita, ahora);
+        System.out.println("Cita programada. Precio: " + Clinica.euros(cita.precio()));
+    }
     private static void cancelarCita(Scanner teclado, Clinica clinica, LocalDateTime ahora)
             throws ClinicaException {
         String codigo = leerTexto(teclado, "Código del veterinario: ");
@@ -149,6 +192,7 @@ public class Main {
             System.out.println("2. Ver mascotas");
             System.out.println("3. Dar de alta una mascota");
             System.out.println("4. Ver la agenda de un veterinario");
+            System.out.println("5. Pedir cita");
             System.out.println("6. Cancelar una cita");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
@@ -166,6 +210,9 @@ public class Main {
                         break;
                     case 4:
                         verAgenda(teclado, clinica);
+                        break;
+                    case 5:
+                        pedirCita(teclado, clinica, ahora);
                         break;
                     case 6:
                         cancelarCita(teclado, clinica, ahora);
