@@ -1,6 +1,8 @@
 import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 
 public class Clinica implements Serializable {
 
@@ -17,5 +19,25 @@ public class Clinica implements Serializable {
         this.veterinarios = new ArrayList<>();
         this.mascotas = new ArrayList<>();
         this.historial = new ArrayList<>();
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public static boolean abre(LocalDate fecha) {
+        return fecha.getDayOfWeek() != DayOfWeek.SUNDAY;
+    }
+
+    public ArrayList<Veterinario> getVeterinarios() {
+        return new ArrayList<>(veterinarios);
+    }
+
+    public ArrayList<Mascota> getMascotas() {
+        return new ArrayList<>(mascotas);
+    }
+
+    public ArrayList<CitaVeterinaria> getHistorial() {
+        return new ArrayList<>(historial);
     }
 }
