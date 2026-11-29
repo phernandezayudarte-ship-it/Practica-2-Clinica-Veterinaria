@@ -63,8 +63,14 @@ public class Mascota implements Serializable {
     public int getPeso() {
         return peso;
     }
-    public int getEdad(LocalDate hoy) {
-        return Period.between(nacimiento,hoy).getYears();
+    public int getEdad(LocalDate hoy) throws ArgumentoException {
+        if (hoy == null) {
+            throw new ArgumentoException("La fecha no puede ser nula");
+        }
+        if (hoy.isBefore(nacimiento)) {
+            throw new ArgumentoException("La fecha es anterior al nacimiento");
+        }
+        return Period.between(nacimiento, hoy).getYears();
     }
 
     @Override
