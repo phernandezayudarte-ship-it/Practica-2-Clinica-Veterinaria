@@ -177,4 +177,14 @@ public class Clinica implements Serializable {
         return resultado;
     }
 
+    public ArrayList<CitaVeterinaria> citasDe(String idMascota) throws ArgumentoException {
+        ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
+        for (CitaVeterinaria c : citasEntre(LocalDate.MIN, LocalDate.MAX)) {
+            if (c.getCliente().equalsIgnoreCase(idMascota)) {
+                resultado.add(c);
+            }
+        }
+        return resultado;
+    }
+
 }
