@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Scanner;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 
 public class Main {
 
@@ -100,6 +101,24 @@ public class Main {
         System.out.println("Mascota añadida.");
     }
 
+    private static void verAgenda(Scanner teclado, Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+        String codigo = leerTexto(teclado, "Código del veterinario: ");
+        Veterinario v = clinica.buscarVeterinario(codigo);
+        if (v == null) {
+            throw new ClinicaException("No existe el veterinario " + codigo);
+        }
+        LocalDate fecha = leerFecha(teclado, "Fecha");
+        ArrayList<Cita> citas = v.getAgenda().getCitasDel(fecha);
+        if (citas.isEmpty()) {
+            System.out.println("No hay citas ese día.");
+        }
+        for (Cita c : citas) {
+            System.out.println(c);
+        }
+        System.out.println("Tiempo libre: " + v.getAgenda().getTiempoLibre(fecha) + " min");
+    }
+
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
         Scanner teclado = new Scanner(System.in);
@@ -121,6 +140,7 @@ public class Main {
             System.out.println("1. Ver veterinarios");
             System.out.println("2. Ver mascotas");
             System.out.println("3. Dar de alta una mascota");
+            System.out.println("4. Ver la agenda de un veterinario");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -135,6 +155,10 @@ public class Main {
                     case 3:
                         altaMascota(teclado, clinica);
                         break;
+                    case 4:
+                        verAgenda(teclado, clinica);
+                        break;
+
                     case 0:
                         GestorFicheros.guardar(clinica, directorio);
                         System.out.println("Datos guardados. Hasta pronto.");
