@@ -1,6 +1,9 @@
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Scanner;
 
 public class PruebasClinica {
 
@@ -142,6 +145,46 @@ public class PruebasClinica {
                         && clinica.buscarVeterinario("V3").getAgenda().getNumCitas() == 0);
         comprobar("El historial tiene 5 citas", clinica.getHistorial().size() == 5);
     }
+    private static String leerFichero(Path fichero) throws IOException {
+        String texto = "";
+        try (Scanner in = new Scanner(fichero.toFile())) {
+            while (in.hasNextLine()) {
+                texto += in.nextLine() + "\n";
+            }
+        }
+        return texto;
+    }
+
+    private static void probarInforme(Clinica clinica) throws IOException {
+        Path directorio = Path.of("datos-prueba");
+        directorio.toFile().mkdirs();
+
+        Path semana = directorio.resolve("informe-semana.txt");
+        GestorFicheros.escribirInforme(clinica, LocalDate.of(2026, 10, 19),
+                LocalDate.of(2026, 10, 25), semana);
+        String texto = leerFichero(semana);
+        comprobar("El informe indica el periodo",
+                texto.contains("Periodo: 19/10/2026 a 25/10/2026"));
+        comprobar("El informe suma 292,00 € de ingresos", texto.contains("292,00 €"));
+        comprobar("El informe suma 3 h 15 min de tiempo atendido", texto.contains("3 h 15 min"));
+        comprobar("La tasa de no presentados es 25,0 %", texto.contains("25,0 %"));
+        comprobar("Ocupación de V1, V2 y V3: 0,8 %, 3,0 % y 1,1 %",
+                texto.contains("0,8 %") && texto.contains("3,0 %") && texto.contains("1,1 %"));
+        comprobar("Consultas: 70,00 € y cirugías: 222,00 €",
+                texto.contains("70,00 €") && texto.contains("222,00 €"));
+        comprobar("La mascota con más citas es Toby con 2",
+                texto.contains("M001 Toby (Perro) - Ana García: 2 citas"));
+
+        Path vacio = directorio.resolve("informe-vacio.txt");
+        GestorFicheros.escribirInforme(clinica, LocalDate.of(2026, 11, 2),
+                LocalDate.of(2026, 11, 8), vacio);
+        String textoVacio = leerFichero(vacio);
+        comprobar("Un periodo sin actividad tiene 0,00 € de ingresos",
+                textoVacio.contains("0,00 €"));
+        comprobar("Un periodo sin actividad tiene tasa 0,0 %", textoVacio.contains("0,0 %"));
+        comprobar("Un periodo sin actividad indica Ninguna mascota", textoVacio.contains("Ninguna"));
+    }
+
 
     public static void main(String[] args) {
         try {
@@ -149,11 +192,15 @@ public class PruebasClinica {
             probarProgramacion(clinica);
             probarConsultas(clinica);
             probarDesenlace(clinica);
+            probarInforme(clinica);
         } catch (ArgumentoException e) {
             System.out.println("ERROR inesperado: " + e.getMessage());
         } catch (ClinicaException e) {
             System.out.println("ERROR inesperado: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("ERROR inesperado: " + e.getMessage());
         }
+
 
     }
 }
