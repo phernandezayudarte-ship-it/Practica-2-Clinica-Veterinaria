@@ -3,6 +3,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class Clinica implements Serializable {
 
@@ -75,5 +76,34 @@ public class Clinica implements Serializable {
             }
         }
         return null;
+    }
+
+    public static String euros(int centimos) {
+        return String.format("%d,%02d €", centimos / 100, centimos % 100);
+    }
+
+    public ArrayList<CitaVeterinaria> historialEntre(LocalDate desde, LocalDate hasta) {
+        ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
+        for (CitaVeterinaria c : historial) {
+            if (!c.getFecha().isBefore(desde) && !c.getFecha().isAfter(hasta)) {
+                resultado.add(c);
+            }
+        }
+        return resultado;
+    }
+
+    public void programar(CitaVeterinaria cita, LocalDateTime ahora) throws ClinicaException {
+        if (!veterinarios.contains(cita.getVeterinario())) {
+            throw new ClinicaException("El veterinario no pertenece a la clínica");
+        }
+        if (!mascotas.contains(cita.getMascota())) {
+            throw new ClinicaException("La mascota no pertenece a la clínica");
+        }
+        try {
+            cita.comprobarNormas(ahora);
+            cita.getVeterinario().getAgenda().reservar(cita);
+        } catch (ArgumentoException e) {
+            throw new ClinicaException(e.getMessage());
+        }
     }
 }
