@@ -95,6 +95,43 @@ public class Main {
         comprobar("Exóticos atiende general", v3.puedeAtender(Especialidad.GENERAL));
         comprobar("Exóticos no atiende cirugía", !v3.puedeAtender(Especialidad.CIRUGIA));
 
+        try {
+            new Mascota("M005", "Rex", "Ana García", Especie.PERRO, LocalDate.of(2020, 1, 1), 0);
+            System.out.println("ERROR: debería haber fallado (peso 0)");
+        } catch (ArgumentoException e) {
+            System.out.println("OK: " + e.getMessage());
+        }
+        try {
+            new Mascota("M005", " ", "Ana García", Especie.PERRO, LocalDate.of(2020, 1, 1), 5000);
+            System.out.println("ERROR: debería haber fallado (nombre en blanco)");
+        } catch (ArgumentoException e) {
+            System.out.println("OK: " + e.getMessage());
+        }
+        try {
+            toby.getEdad(null);
+            System.out.println("ERROR: debería haber fallado (fecha nula)");
+        } catch (ArgumentoException e) {
+            System.out.println("OK: " + e.getMessage());
+        }
+        try {
+            toby.getEdad(LocalDate.of(2019, 1, 1));
+            System.out.println("ERROR: debería haber fallado (fecha anterior al nacimiento)");
+        } catch (ArgumentoException e) {
+            System.out.println("OK: " + e.getMessage());
+        }
+        try {
+            new Veterinario("V4", "", Especialidad.GENERAL);
+            System.out.println("ERROR: debería haber fallado (nombre en blanco)");
+        } catch (ArgumentoException e) {
+            System.out.println("OK: " + e.getMessage());
+        }
+        try {
+            new Veterinario("V4", "Ana Gil", null);
+            System.out.println("ERROR: debería haber fallado (especialidad nula)");
+        } catch (ArgumentoException e) {
+            System.out.println("OK: " + e.getMessage());
+        }
+
         // ---- Hito 2: jerarquía de citas (escenario del apartado 7) ----
         LocalDate lunes19 = LocalDate.of(2026, 10, 19);
         LocalDate martes20 = LocalDate.of(2026, 10, 20);
