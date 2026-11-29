@@ -87,14 +87,13 @@ public class Main {
         Veterinario v2 = new Veterinario("V2", "Pablo Ortega", Especialidad.CIRUGIA);
         Veterinario v3 = new Veterinario("V3", "Elena Sanz", Especialidad.EXOTICOS);
 
-        System.out.println(v1);
-        System.out.println(v2);
-        System.out.println(v3);
-
-        System.out.println(v1.puedeAtender(Especialidad.CIRUGIA));
-        System.out.println(v2.puedeAtender(Especialidad.CIRUGIA));
-        System.out.println(v3.puedeAtender(Especialidad.GENERAL));
-        System.out.println(v3.puedeAtender(Especialidad.CIRUGIA));
+        comprobar("Laura Martín se muestra como Laura Martín (GENERAL)", v1.toString().equals("Laura Martín (GENERAL)"));
+        comprobar("Pablo Ortega se muestra como Pablo Ortega (CIRUGIA)", v2.toString().equals("Pablo Ortega (CIRUGIA)"));
+        comprobar("Elena Sanz se muestra como Elena Sanz (EXOTICOS)", v3.toString().equals("Elena Sanz (EXOTICOS)"));
+        comprobar("General no atiende cirugía", !v1.puedeAtender(Especialidad.CIRUGIA));
+        comprobar("Cirugía atiende cirugía", v2.puedeAtender(Especialidad.CIRUGIA));
+        comprobar("Exóticos atiende general", v3.puedeAtender(Especialidad.GENERAL));
+        comprobar("Exóticos no atiende cirugía", !v3.puedeAtender(Especialidad.CIRUGIA));
 
         // ---- Hito 2: jerarquía de citas (escenario del apartado 7) ----
         LocalDate lunes19 = LocalDate.of(2026, 10, 19);
