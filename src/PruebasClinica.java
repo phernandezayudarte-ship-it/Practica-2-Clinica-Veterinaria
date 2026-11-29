@@ -55,15 +55,40 @@ public class PruebasClinica {
         comprobar("Toby tiene 2 citas pendientes", clinica.citasDe("M001").size() == 2);
         comprobar("El historial está vacío", clinica.getHistorial().isEmpty());
     }
+    private static void probarConsultas(Clinica clinica) throws ArgumentoException {
+        LocalDate lunes = LocalDate.of(2026, 10, 19);
+        LocalDate martes = LocalDate.of(2026, 10, 20);
+        LocalDate domingo = LocalDate.of(2026, 10, 25);
+
+        Veterinario general = clinica.veterinarioConPrimerHueco(Especialidad.GENERAL, lunes, 30);
+        comprobar("Primer hueco general el lunes: V2 a las 9:00",
+                general != null && general.getCodigo().equals("V2")
+                        && general.getAgenda().primerHueco(lunes, 30).equals(LocalTime.of(9, 0)));
+
+        Veterinario exotico = clinica.veterinarioConPrimerHueco(Especialidad.EXOTICOS, lunes, 45);
+        comprobar("Primer hueco exóticos el lunes: V3 a las 9:00",
+                exotico != null && exotico.getCodigo().equals("V3")
+                        && exotico.getAgenda().primerHueco(lunes, 45).equals(LocalTime.of(9, 0)));
+
+        Veterinario cirugia = clinica.veterinarioConPrimerHueco(Especialidad.CIRUGIA, martes, 60);
+        comprobar("Primer hueco cirugía el martes: V2 a las 11:00",
+                cirugia != null && cirugia.getCodigo().equals("V2")
+                        && cirugia.getAgenda().primerHueco(martes, 60).equals(LocalTime.of(11, 0)));
+
+        comprobar("El domingo no hay hueco",
+                clinica.veterinarioConPrimerHueco(Especialidad.GENERAL, domingo, 30) == null);
+    }
 
     public static void main(String[] args) {
         try {
             Clinica clinica = crearClinica();
             probarProgramacion(clinica);
+            probarConsultas(clinica);
         } catch (ArgumentoException e) {
             System.out.println("ERROR inesperado: " + e.getMessage());
         } catch (ClinicaException e) {
             System.out.println("ERROR inesperado: " + e.getMessage());
         }
+
     }
 }
