@@ -186,6 +186,32 @@ public class Main {
         clinica.noPresentado(codigo, idMascota, fecha, ahora);
         System.out.println("Cita marcada como no presentada.");
     }
+    private static Especialidad leerEspecialidad(Scanner teclado) {
+        Especialidad[] especialidades = Especialidad.values();
+        while (true) {
+            for (int i = 0; i < especialidades.length; i++) {
+                System.out.println((i + 1) + ". " + especialidades[i]);
+            }
+            int n = leerEntero(teclado, "Especialidad: ");
+            if (n >= 1 && n <= especialidades.length) {
+                return especialidades[n - 1];
+            }
+            System.out.println("Opción no válida.");
+        }
+    }
+
+    private static void buscarHueco(Scanner teclado, Clinica clinica) throws ArgumentoException {
+        Especialidad especialidad = leerEspecialidad(teclado);
+        LocalDate fecha = leerFecha(teclado, "Fecha");
+        int duracion = leerEntero(teclado, "Duración en minutos: ");
+        Veterinario v = clinica.veterinarioConPrimerHueco(especialidad, fecha, duracion);
+        if (v == null) {
+            System.out.println("No hay ningún hueco ese día.");
+        } else {
+            System.out.println("Primer hueco: " + v + " a las "
+                    + v.getAgenda().primerHueco(fecha, duracion));
+        }
+    }
 
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
@@ -213,6 +239,7 @@ public class Main {
             System.out.println("6. Cancelar una cita");
             System.out.println("7. Atender una cita");
             System.out.println("8. Marcar como no presentado");
+            System.out.println("9. Buscar el primer hueco");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -241,6 +268,9 @@ public class Main {
                         break;
                     case 8:
                         marcarNoPresentado(teclado, clinica, ahora);
+                        break;
+                    case 9:
+                        buscarHueco(teclado, clinica);
                         break;
                     case 0:
                         GestorFicheros.guardar(clinica, directorio);
