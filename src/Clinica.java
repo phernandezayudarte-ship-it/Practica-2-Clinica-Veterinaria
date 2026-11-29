@@ -136,4 +136,14 @@ public class Clinica implements Serializable {
                                     LocalDateTime ahora) throws ClinicaException {
         return cerrarCita(codigoVet, idMascota, fecha, ahora, Resultado.CANCELADA, "", false);
     }
+
+    public CitaVeterinaria atender(String codigoVet, String idMascota, LocalDate fecha,
+                                   String notas, LocalDateTime ahora) throws ClinicaException {
+        return cerrarCita(codigoVet, idMascota, fecha, ahora, Resultado.ATENDIDA, notas, true);
+    }
+
+    public CitaVeterinaria noPresentado(String codigoVet, String idMascota, LocalDate fecha,
+                                        LocalDateTime ahora) throws ClinicaException {
+        return cerrarCita(codigoVet, idMascota, fecha, ahora, Resultado.NO_PRESENTADO, "", true);
+    }
 }
