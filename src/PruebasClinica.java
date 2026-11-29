@@ -220,6 +220,63 @@ public class PruebasClinica {
         comprobar("Cargada " + situacion + ": las citas usan la mascota y el veterinario de la clínica",
                 compartidos);
     }
+    private static boolean consultaRechazada(Clinica clinica, Mascota m, Veterinario v,
+                                             LocalDate fecha, LocalTime hora) {
+        try {
+            clinica.programar(new Consulta(m, v, fecha, hora, "revisión"), AHORA);
+            return false;
+        } catch (ArgumentoException e) {
+            return true;
+        } catch (ClinicaException e) {
+            return true;
+        }
+    }
+
+    private static boolean cirugiaRechazada(Clinica clinica, Mascota m, Veterinario v,
+                                            LocalDate fecha, LocalTime hora, int duracion) {
+        try {
+            clinica.programar(new Cirugia(m, v, fecha, hora, duracion, "extirpación"), AHORA);
+            return false;
+        } catch (ArgumentoException e) {
+            return true;
+        } catch (ClinicaException e) {
+            return true;
+        }
+    }
+
+    private static void probarNormas(Clinica clinica) throws ArgumentoException {
+        Veterinario v1 = clinica.buscarVeterinario("V1");
+        Veterinario v2 = clinica.buscarVeterinario("V2");
+        Mascota toby = clinica.buscarMascota("M001");
+        Mascota kiwi = clinica.buscarMascota("M003");
+        Mascota luna = clinica.buscarMascota("M004");
+        int antes = clinica.citasEntre(LocalDate.MIN, LocalDate.MAX).size();
+
+        comprobar("No se programa en domingo",
+                consultaRechazada(clinica, luna, v1, LocalDate.of(2026, 10, 25), LocalTime.of(10, 0)));
+        comprobar("No se programa antes de abrir",
+                consultaRechazada(clinica, luna, v1, LocalDate.of(2026, 10, 26), LocalTime.of(8, 30)));
+        comprobar("No se programa si acaba después del cierre",
+                consultaRechazada(clinica, luna, v1, LocalDate.of(2026, 10, 27), LocalTime.of(19, 45)));
+        comprobar("No se programa en el pasado",
+                consultaRechazada(clinica, luna, v1, LocalDate.of(2026, 10, 15), LocalTime.of(10, 0)));
+        comprobar("Un exótico exige veterinario de exóticos",
+                consultaRechazada(clinica, kiwi, v1, LocalDate.of(2026, 10, 28), LocalTime.of(10, 0)));
+        comprobar("Una cirugía exige veterinario de cirugía",
+                cirugiaRechazada(clinica, toby, v1, LocalDate.of(2026, 10, 28), LocalTime.of(9, 0), 120));
+        comprobar("Cirugía: la duración debe ir en tramos de 30 (45 no vale)",
+                cirugiaRechazada(clinica, toby, v2, LocalDate.of(2026, 10, 28), LocalTime.of(9, 0), 45));
+        comprobar("Cirugía: la duración mínima es 30 (15 no vale)",
+                cirugiaRechazada(clinica, toby, v2, LocalDate.of(2026, 10, 28), LocalTime.of(9, 0), 15));
+        comprobar("Cirugía: la duración máxima es 240 (270 no vale)",
+                cirugiaRechazada(clinica, toby, v2, LocalDate.of(2026, 10, 28), LocalTime.of(9, 0), 270));
+        comprobar("Cirugía: no se programa el mismo día",
+                cirugiaRechazada(clinica, toby, v2, LocalDate.of(2026, 10, 16), LocalTime.of(12, 0), 60));
+        comprobar("Cirugía: debe terminar a las 14:00 como tarde",
+                cirugiaRechazada(clinica, toby, v2, LocalDate.of(2026, 10, 28), LocalTime.of(13, 0), 120));
+        comprobar("Tras los rechazos la clínica no cambia",
+                clinica.citasEntre(LocalDate.MIN, LocalDate.MAX).size() == antes);
+    }
 
 
     public static void main(String[] args) {
@@ -227,6 +284,7 @@ public class PruebasClinica {
             Clinica clinica = crearClinica();
             probarProgramacion(clinica);
             probarConsultas(clinica);
+            probarNormas(clinica);
             probarFicheros(clinica, "con citas pendientes");
             probarDesenlace(clinica);
             probarInforme(clinica);
