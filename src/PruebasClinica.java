@@ -78,12 +78,77 @@ public class PruebasClinica {
         comprobar("El domingo no hay hueco",
                 clinica.veterinarioConPrimerHueco(Especialidad.GENERAL, domingo, 30) == null);
     }
+    private static final LocalDateTime AHORA_21 = LocalDateTime.of(2026, 10, 21, 9, 0);
+    private static final LocalDateTime AHORA_23 = LocalDateTime.of(2026, 10, 23, 9, 0);
+
+    private static void probarDesenlace(Clinica clinica) throws ClinicaException {
+        LocalDate d19 = LocalDate.of(2026, 10, 19);
+        LocalDate d20 = LocalDate.of(2026, 10, 20);
+        LocalDate d21 = LocalDate.of(2026, 10, 21);
+        LocalDate d22 = LocalDate.of(2026, 10, 22);
+
+        try {
+            clinica.atender("V1", "M001", d19, "notas", AHORA);
+            comprobar("Atender una cita que no ha empezado debe fallar", false);
+        } catch (ClinicaException e) {
+            comprobar("Atender una cita que no ha empezado falla", true);
+        }
+        try {
+            clinica.noPresentado("V1", "M001", d19, AHORA);
+            comprobar("Marcar no presentada una cita que no ha empezado debe fallar", false);
+        } catch (ClinicaException e) {
+            comprobar("Marcar no presentada una cita que no ha empezado falla", true);
+        }
+        comprobar("Tras los fallos la clínica no cambia",
+                clinica.buscarVeterinario("V1").getAgenda().getNumCitas() == 3
+                        && clinica.getHistorial().isEmpty());
+
+        CitaVeterinaria cancelada = clinica.cancelar("V1", "M002", d22, AHORA_21);
+        comprobar("Cancelar la cita 5: resultado CANCELADA",
+                cancelada.getResultado() == Resultado.CANCELADA);
+        comprobar("Cancelar no cobra", cancelada.ingreso() == 0);
+        comprobar("V1 queda con 2 citas pendientes",
+                clinica.buscarVeterinario("V1").getAgenda().getNumCitas() == 2);
+        comprobar("El historial tiene 1 cita", clinica.getHistorial().size() == 1);
+
+        try {
+            clinica.cancelar("V1", "M004", d21, AHORA_23);
+            comprobar("Cancelar una cita que ya ha empezado debe fallar", false);
+        } catch (ClinicaException e) {
+            comprobar("Cancelar una cita que ya ha empezado falla", true);
+        }
+
+        CitaVeterinaria a1 = clinica.atender("V1", "M001", d19, "Esguince leve, reposo", AHORA_23);
+        CitaVeterinaria a2 = clinica.atender("V3", "M003", d19, "Sano", AHORA_23);
+        CitaVeterinaria a3 = clinica.atender("V2", "M001", d20, "Sin complicaciones", AHORA_23);
+        comprobar("Consulta de Toby atendida: 35,00 €",
+                a1.getResultado() == Resultado.ATENDIDA
+                        && Clinica.euros(a1.ingreso()).equals("35,00 €"));
+        comprobar("Consulta de Kiwi atendida: 35,00 €",
+                a2.getResultado() == Resultado.ATENDIDA
+                        && Clinica.euros(a2.ingreso()).equals("35,00 €"));
+        comprobar("Cirugía de Toby atendida: 222,00 €",
+                a3.getResultado() == Resultado.ATENDIDA
+                        && Clinica.euros(a3.ingreso()).equals("222,00 €"));
+
+        CitaVeterinaria noPresentada = clinica.noPresentado("V1", "M004", d21, AHORA_23);
+        comprobar("Luna no presentada: NO_PRESENTADO y no cobra",
+                noPresentada.getResultado() == Resultado.NO_PRESENTADO
+                        && noPresentada.ingreso() == 0);
+
+        comprobar("No quedan citas pendientes",
+                clinica.buscarVeterinario("V1").getAgenda().getNumCitas() == 0
+                        && clinica.buscarVeterinario("V2").getAgenda().getNumCitas() == 0
+                        && clinica.buscarVeterinario("V3").getAgenda().getNumCitas() == 0);
+        comprobar("El historial tiene 5 citas", clinica.getHistorial().size() == 5);
+    }
 
     public static void main(String[] args) {
         try {
             Clinica clinica = crearClinica();
             probarProgramacion(clinica);
             probarConsultas(clinica);
+            probarDesenlace(clinica);
         } catch (ArgumentoException e) {
             System.out.println("ERROR inesperado: " + e.getMessage());
         } catch (ClinicaException e) {
