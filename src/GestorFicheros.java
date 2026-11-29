@@ -112,7 +112,38 @@ public class GestorFicheros {
             out.printf("  %-30s %12s%n", "Tasa de no presentados", porcentaje(tasa));
             out.printf("  %-30s %12s%n", "Tiempo atendido", tiempo(minutos));
             out.printf("  %-30s %12s%n", "INGRESOS", Clinica.euros(ingresos));
-            // (aquí irán más secciones)
+
+            int dias = 0;
+            for (LocalDate d = desde; !d.isAfter(hasta); d = d.plusDays(1)) {
+                if (Clinica.abre(d)) {
+                    dias++;
+                }
+            }
+            int jornada = (Clinica.CIERRE.getHour() - Clinica.APERTURA.getHour()) * 60;
+
+            out.println();
+            out.println("ACTIVIDAD POR VETERINARIO");
+            out.printf("  %-6s %-20s %9s %12s %10s %12s%n",
+                    "Cód.", "Nombre", "Atendidas", "Tiempo", "Ocupación", "Ingresos");
+            for (Veterinario v : clinica.getVeterinarios()) {
+                int atendidasV = 0;
+                int minutosV = 0;
+                int ingresosV = 0;
+                for (CitaVeterinaria c : citas) {
+                    if (c.getResultado() == Resultado.ATENDIDA
+                            && c.getVeterinario().getCodigo().equals(v.getCodigo())) {
+                        atendidasV++;
+                        minutosV += c.getDuracion();
+                        ingresosV += c.ingreso();
+                    }
+                }
+                double ocupacion = 0;
+                if (dias > 0) {
+                    ocupacion = 100.0 * minutosV / (dias * jornada);
+                }
+                out.printf("  %-6s %-20s %9s %12s %10s %12s%n", v.getCodigo(), v.getNombre(),
+                        atendidasV, tiempo(minutosV), porcentaje(ocupacion), Clinica.euros(ingresosV));
+            }
         }
     }
 
