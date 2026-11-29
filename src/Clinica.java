@@ -146,4 +146,24 @@ public class Clinica implements Serializable {
                                         LocalDateTime ahora) throws ClinicaException {
         return cerrarCita(codigoVet, idMascota, fecha, ahora, Resultado.NO_PRESENTADO, "", true);
     }
+
+    public Veterinario veterinarioConPrimerHueco(Especialidad e, LocalDate fecha, int duracion)
+            throws ArgumentoException {
+        if (!abre(fecha)) {
+            return null;
+        }
+        Veterinario mejor = null;
+        LocalTime mejorHora = null;
+        for (Veterinario v : veterinarios) {
+            if (v.puedeAtender(e) && v.getAgenda().hayHueco(fecha, duracion)) {
+                LocalTime hora = v.getAgenda().primerHueco(fecha, duracion);
+                if (mejorHora == null || hora.isBefore(mejorHora)) {
+                    mejor = v;
+                    mejorHora = hora;
+                }
+            }
+        }
+        return mejor;
+    }
+
 }
