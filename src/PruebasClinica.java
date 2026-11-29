@@ -4,6 +4,7 @@ import java.time.LocalTime;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class PruebasClinica {
 
@@ -184,6 +185,41 @@ public class PruebasClinica {
         comprobar("Un periodo sin actividad tiene tasa 0,0 %", textoVacio.contains("0,0 %"));
         comprobar("Un periodo sin actividad indica Ninguna mascota", textoVacio.contains("Ninguna"));
     }
+    private static boolean contiene(ArrayList<?> lista, Object objeto) {
+        for (Object o : lista) {
+            if (o == objeto) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void probarFicheros(Clinica clinica, String situacion)
+            throws IOException, ClinicaException, ArgumentoException {
+        Path directorio = Path.of("datos-prueba");
+        GestorFicheros.guardar(clinica, directorio);
+        Clinica leida = GestorFicheros.cargar(clinica.getNombre(), directorio);
+
+        comprobar("Cargada " + situacion + ": 3 veterinarios y 4 mascotas",
+                leida.getVeterinarios().size() == 3 && leida.getMascotas().size() == 4);
+        comprobar("Cargada " + situacion + ": mismo historial",
+                leida.getHistorial().size() == clinica.getHistorial().size());
+
+        ArrayList<CitaVeterinaria> antes = clinica.citasEntre(LocalDate.MIN, LocalDate.MAX);
+        ArrayList<CitaVeterinaria> despues = leida.citasEntre(LocalDate.MIN, LocalDate.MAX);
+        comprobar("Cargada " + situacion + ": mismas citas pendientes",
+                antes.size() == despues.size());
+
+        boolean compartidos = true;
+        for (CitaVeterinaria c : despues) {
+            if (!contiene(leida.getMascotas(), c.getMascota())
+                    || !contiene(leida.getVeterinarios(), c.getVeterinario())) {
+                compartidos = false;
+            }
+        }
+        comprobar("Cargada " + situacion + ": las citas usan la mascota y el veterinario de la clínica",
+                compartidos);
+    }
 
 
     public static void main(String[] args) {
@@ -191,8 +227,10 @@ public class PruebasClinica {
             Clinica clinica = crearClinica();
             probarProgramacion(clinica);
             probarConsultas(clinica);
+            probarFicheros(clinica, "con citas pendientes");
             probarDesenlace(clinica);
             probarInforme(clinica);
+            probarFicheros(clinica, "con historial");
         } catch (ArgumentoException e) {
             System.out.println("ERROR inesperado: " + e.getMessage());
         } catch (ClinicaException e) {
