@@ -106,4 +106,34 @@ public class Clinica implements Serializable {
             throw new ClinicaException(e.getMessage());
         }
     }
+
+    private CitaVeterinaria cerrarCita(String codigoVet, String idMascota, LocalDate fecha,
+                                       LocalDateTime ahora, Resultado resultado, String notas,
+                                       boolean debeHaberEmpezado) throws ClinicaException {
+        Veterinario v = buscarVeterinario(codigoVet);
+        if (v == null) {
+            throw new ClinicaException("No existe el veterinario " + codigoVet);
+        }
+        try {
+            CitaVeterinaria cita = (CitaVeterinaria) v.getAgenda().getCitaDe(idMascota, fecha);
+            boolean empezada = !LocalDateTime.of(cita.getFecha(), cita.getInicio()).isAfter(ahora);
+            if (debeHaberEmpezado && !empezada) {
+                throw new ClinicaException("La cita aún no ha empezado");
+            }
+            if (!debeHaberEmpezado && empezada) {
+                throw new ClinicaException("La cita ya ha empezado");
+            }
+            v.getAgenda().cancelar(idMascota, fecha);
+            cita.terminar(resultado, notas);
+            historial.add(cita);
+            return cita;
+        } catch (ArgumentoException e) {
+            throw new ClinicaException(e.getMessage());
+        }
+    }
+
+    public CitaVeterinaria cancelar(String codigoVet, String idMascota, LocalDate fecha,
+                                    LocalDateTime ahora) throws ClinicaException {
+        return cerrarCita(codigoVet, idMascota, fecha, ahora, Resultado.CANCELADA, "", false);
+    }
 }
