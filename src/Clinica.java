@@ -166,4 +166,15 @@ public class Clinica implements Serializable {
         return mejor;
     }
 
+    public ArrayList<CitaVeterinaria> citasEntre(LocalDate desde, LocalDate hasta)
+            throws ArgumentoException {
+        ArrayList<CitaVeterinaria> resultado = new ArrayList<>();
+        for (Veterinario v : veterinarios) {
+            for (Cita c : v.getAgenda().getCitasEntre(desde, hasta)) {
+                resultado.add((CitaVeterinaria) c);
+            }
+        }
+        return resultado;
+    }
+
 }
