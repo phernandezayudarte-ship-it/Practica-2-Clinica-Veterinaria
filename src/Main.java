@@ -169,6 +169,15 @@ public class Main {
         clinica.cancelar(codigo, idMascota, fecha, ahora);
         System.out.println("Cita cancelada.");
     }
+    private static void atenderCita(Scanner teclado, Clinica clinica, LocalDateTime ahora)
+            throws ClinicaException {
+        String codigo = leerTexto(teclado, "Código del veterinario: ");
+        String idMascota = leerTexto(teclado, "Identificador de la mascota: ");
+        LocalDate fecha = leerFecha(teclado, "Fecha de la cita");
+        String notas = leerTexto(teclado, "Notas: ");
+        CitaVeterinaria cita = clinica.atender(codigo, idMascota, fecha, notas, ahora);
+        System.out.println("Cita atendida. Importe: " + Clinica.euros(cita.ingreso()));
+    }
 
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
@@ -194,6 +203,7 @@ public class Main {
             System.out.println("4. Ver la agenda de un veterinario");
             System.out.println("5. Pedir cita");
             System.out.println("6. Cancelar una cita");
+            System.out.println("7. Atender una cita");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -217,7 +227,9 @@ public class Main {
                     case 6:
                         cancelarCita(teclado, clinica, ahora);
                         break;
-
+                    case 7:
+                        atenderCita(teclado, clinica, ahora);
+                        break;
                     case 0:
                         GestorFicheros.guardar(clinica, directorio);
                         System.out.println("Datos guardados. Hasta pronto.");
