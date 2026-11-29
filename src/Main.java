@@ -118,6 +118,14 @@ public class Main {
         }
         System.out.println("Tiempo libre: " + v.getAgenda().getTiempoLibre(fecha) + " min");
     }
+    private static void cancelarCita(Scanner teclado, Clinica clinica, LocalDateTime ahora)
+            throws ClinicaException {
+        String codigo = leerTexto(teclado, "Código del veterinario: ");
+        String idMascota = leerTexto(teclado, "Identificador de la mascota: ");
+        LocalDate fecha = leerFecha(teclado, "Fecha de la cita");
+        clinica.cancelar(codigo, idMascota, fecha, ahora);
+        System.out.println("Cita cancelada.");
+    }
 
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
@@ -141,6 +149,7 @@ public class Main {
             System.out.println("2. Ver mascotas");
             System.out.println("3. Dar de alta una mascota");
             System.out.println("4. Ver la agenda de un veterinario");
+            System.out.println("6. Cancelar una cita");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -157,6 +166,9 @@ public class Main {
                         break;
                     case 4:
                         verAgenda(teclado, clinica);
+                        break;
+                    case 6:
+                        cancelarCita(teclado, clinica, ahora);
                         break;
 
                     case 0:
