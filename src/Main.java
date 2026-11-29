@@ -228,6 +228,19 @@ public class Main {
             System.out.println("No hay citas en el historial.");
         }
     }
+    private static void generarInforme(Scanner teclado, Clinica clinica, Path directorio)
+            throws IOException {
+        LocalDate desde = leerFecha(teclado, "Fecha desde");
+        LocalDate hasta = leerFecha(teclado, "Fecha hasta");
+        if (hasta.isBefore(desde)) {
+            System.out.println("La fecha final no puede ser anterior a la inicial.");
+            return;
+        }
+        directorio.toFile().mkdirs();
+        Path fichero = directorio.resolve("informe_" + desde + "_" + hasta + ".txt");
+        GestorFicheros.escribirInforme(clinica, desde, hasta, fichero);
+        System.out.println("Informe escrito en " + fichero);
+    }
 
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
@@ -257,6 +270,7 @@ public class Main {
             System.out.println("8. Marcar como no presentado");
             System.out.println("9. Buscar el primer hueco");
             System.out.println("10. Ver el historial clínico");
+            System.out.println("11. Informe de actividad");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -291,6 +305,9 @@ public class Main {
                         break;
                     case 10:
                         verHistorial(teclado, clinica);
+                        break;
+                    case 11:
+                        generarInforme(teclado, clinica, directorio);
                         break;
                     case 0:
                         GestorFicheros.guardar(clinica, directorio);
