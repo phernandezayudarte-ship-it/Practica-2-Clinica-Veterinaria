@@ -40,4 +40,40 @@ public class Clinica implements Serializable {
     public ArrayList<CitaVeterinaria> getHistorial() {
         return new ArrayList<>(historial);
     }
+
+    public void addVeterinario(Veterinario v) throws ClinicaException {
+        if (buscarVeterinario(v.getCodigo()) != null) {
+            throw new ClinicaException("Ya existe un veterinario con el código " + v.getCodigo());
+        }
+        veterinarios.add(v);
+    }
+
+    public void addMascota(Mascota m) throws ClinicaException {
+        if (buscarMascota(m.getId()) != null) {
+            throw new ClinicaException("Ya existe una mascota con el identificador " + m.getId());
+        }
+        mascotas.add(m);
+    }
+
+    public void addHistorial(CitaVeterinaria c) {
+        historial.add(c);
+    }
+
+    public Veterinario buscarVeterinario(String codigo) {
+        for (Veterinario v : veterinarios) {
+            if (v.getCodigo().equalsIgnoreCase(codigo)) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    public Mascota buscarMascota(String id) {
+        for (Mascota m : mascotas) {
+            if (m.getId().equalsIgnoreCase(id)) {
+                return m;
+            }
+        }
+        return null;
+    }
 }
