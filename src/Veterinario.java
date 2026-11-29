@@ -9,6 +9,15 @@ public class Veterinario implements Serializable {
     private Agenda agenda;
 
     public Veterinario(String codigo, String nombre, Especialidad especialidad) throws ArgumentoException {
+        if (codigo == null || codigo.isBlank()) {
+            throw new ArgumentoException("El código no puede estar en blanco");
+        }
+        if (nombre == null || nombre.isBlank()) {
+            throw new ArgumentoException("El nombre no puede estar en blanco");
+        }
+        if (especialidad == null) {
+            throw new ArgumentoException("La especialidad no puede ser nula");
+        }
         this.agenda = new Agenda(LocalTime.of(9, 0), LocalTime.of(20, 0));
         this.codigo = codigo;
         this.nombre = nombre;
