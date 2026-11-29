@@ -11,7 +11,27 @@ public class Mascota implements Serializable {
     private LocalDate nacimiento;
     private int peso;
 
-    public Mascota(String id, String nombre, String propietario, Especie especie, LocalDate nacimiento, int peso) {
+    public Mascota(String id, String nombre, String propietario, Especie especie, LocalDate nacimiento, int peso) throws ArgumentoException{
+        if (id == null || id.isBlank()) {
+            throw new ArgumentoException("El identificador no puede estar en blanco");
+        }
+        if (nombre == null || nombre.isBlank()) {
+            throw new ArgumentoException("El nombre no puede estar en blanco");
+        }
+
+        if (especie == null) {
+            throw new ArgumentoException("La especie no puede ser nula");
+        }
+
+        if (peso<=0) {
+            throw new ArgumentoException("El peso debe ser mayor que 0");
+        }
+        if (propietario == null || propietario.isBlank()) {
+            throw new ArgumentoException("El propietario no puede estar en blanco");
+        }
+        if (nacimiento == null) {
+            throw new ArgumentoException("La fecha de nacimiento no puede ser nula");
+        }
         this.id = id;
         this.nombre = nombre;
         this.propietario = propietario;
