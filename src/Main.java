@@ -60,26 +60,28 @@ public class Main {
 
         Mascota toby = new Mascota("M001", "Toby", "Ana García",
                 Especie.PERRO, LocalDate.of(2020, 3, 15), 28000);
-        System.out.println(toby);
-        System.out.println("Edad: " + toby.getEdad(LocalDate.of(2026, 11, 22)));
-        System.out.println("Duración consulta: " + toby.getEspecie().getDuracionConsulta());
         Mascota misi = new Mascota("M002", "Misi", "Bruno López",
                 Especie.GATO, LocalDate.of(2022, 6, 1), 4000);
         Mascota kiwi = new Mascota("M003", "Kiwi", "Carla Ruz",
                 Especie.EXOTICO, LocalDate.of(2024, 1, 10), 1800);
         Mascota luna = new Mascota("M004", "Luna", "Diego Martín",
                 Especie.PERRO, LocalDate.of(2025, 2, 20), 8000);
-        System.out.println(misi);
-        System.out.println("Edad: " + misi.getEdad(LocalDate.of(2026, 11, 22)));
-        System.out.println("Duración consulta: " + misi.getEspecie().getDuracionConsulta());
 
-        System.out.println(kiwi);
-        System.out.println("Edad: " + kiwi.getEdad(LocalDate.of(2026, 11, 22)));
-        System.out.println("Duración consulta: " + kiwi.getEspecie().getDuracionConsulta());
+        comprobar("Toby se muestra como Toby (Perro)", toby.toString().equals("Toby (Perro)"));
+        comprobar("Toby tiene 6 años", toby.getEdad(LocalDate.of(2026, 11, 22)) == 6);
+        comprobar("La consulta de Toby dura 30 min", toby.getEspecie().getDuracionConsulta() == 30);
 
-        System.out.println(luna);
-        System.out.println("Edad: " + luna.getEdad(LocalDate.of(2026, 11, 22)));
-        System.out.println("Duración consulta: " + luna.getEspecie().getDuracionConsulta());
+        comprobar("Misi se muestra como Misi (Gato)", misi.toString().equals("Misi (Gato)"));
+        comprobar("Misi tiene 4 años", misi.getEdad(LocalDate.of(2026, 11, 22)) == 4);
+        comprobar("La consulta de Misi dura 30 min", misi.getEspecie().getDuracionConsulta() == 30);
+
+        comprobar("Kiwi se muestra como Kiwi (Exótico)", kiwi.toString().equals("Kiwi (Exótico)"));
+        comprobar("Kiwi tiene 2 años", kiwi.getEdad(LocalDate.of(2026, 11, 22)) == 2);
+        comprobar("La consulta de Kiwi dura 45 min", kiwi.getEspecie().getDuracionConsulta() == 45);
+
+        comprobar("Luna se muestra como Luna (Perro)", luna.toString().equals("Luna (Perro)"));
+        comprobar("Luna tiene 1 año", luna.getEdad(LocalDate.of(2026, 11, 22)) == 1);
+        comprobar("La consulta de Luna dura 30 min", luna.getEspecie().getDuracionConsulta() == 30);
 
         Veterinario v1 = new Veterinario("V1", "Laura Martín", Especialidad.GENERAL);
         Veterinario v2 = new Veterinario("V2", "Pablo Ortega", Especialidad.CIRUGIA);
@@ -237,5 +239,10 @@ public class Main {
             System.out.println((debeCumplir ? "ERROR: " : "OK: ") + caso + " -> " + e.getMessage());
         }
     }
+
+    private static void comprobar(String caso, boolean correcto) {
+        System.out.println((correcto ? "OK: " : "ERROR: ") + caso);
+    }
+
 
 }
