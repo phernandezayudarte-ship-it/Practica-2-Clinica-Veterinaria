@@ -212,6 +212,22 @@ public class Main {
                     + v.getAgenda().primerHueco(fecha, duracion));
         }
     }
+    private static void verHistorial(Scanner teclado, Clinica clinica) throws ClinicaException {
+        String idMascota = leerTexto(teclado, "Identificador de la mascota: ");
+        if (clinica.buscarMascota(idMascota) == null) {
+            throw new ClinicaException("No existe la mascota " + idMascota);
+        }
+        boolean hayCitas = false;
+        for (CitaVeterinaria c : clinica.getHistorial()) {
+            if (c.getCliente().equalsIgnoreCase(idMascota)) {
+                System.out.println(c);
+                hayCitas = true;
+            }
+        }
+        if (!hayCitas) {
+            System.out.println("No hay citas en el historial.");
+        }
+    }
 
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
@@ -240,6 +256,7 @@ public class Main {
             System.out.println("7. Atender una cita");
             System.out.println("8. Marcar como no presentado");
             System.out.println("9. Buscar el primer hueco");
+            System.out.println("10. Ver el historial clínico");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -271,6 +288,9 @@ public class Main {
                         break;
                     case 9:
                         buscarHueco(teclado, clinica);
+                        break;
+                    case 10:
+                        verHistorial(teclado, clinica);
                         break;
                     case 0:
                         GestorFicheros.guardar(clinica, directorio);
