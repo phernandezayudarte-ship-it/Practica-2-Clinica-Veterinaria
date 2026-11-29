@@ -3,6 +3,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Scanner;
+import java.time.format.DateTimeParseException;
 
 public class Main {
 
@@ -57,6 +58,48 @@ public class Main {
         }
     }
 
+    private static String leerTexto(Scanner teclado, String mensaje) {
+        System.out.print(mensaje);
+        return teclado.nextLine().trim();
+    }
+
+    private static LocalDate leerFecha(Scanner teclado, String mensaje) {
+        while (true) {
+            System.out.print(mensaje + " (aaaa-mm-dd): ");
+            try {
+                return LocalDate.parse(teclado.nextLine().trim());
+            } catch (DateTimeParseException e) {
+                System.out.println("Fecha no válida.");
+            }
+        }
+    }
+
+    private static Especie leerEspecie(Scanner teclado) {
+        Especie[] especies = Especie.values();
+        while (true) {
+            for (int i = 0; i < especies.length; i++) {
+                System.out.println((i + 1) + ". " + especies[i]);
+            }
+            int n = leerEntero(teclado, "Especie: ");
+            if (n >= 1 && n <= especies.length) {
+                return especies[n - 1];
+            }
+            System.out.println("Opción no válida.");
+        }
+    }
+
+    private static void altaMascota(Scanner teclado, Clinica clinica)
+            throws ArgumentoException, ClinicaException {
+        String id = leerTexto(teclado, "Identificador: ");
+        String nombre = leerTexto(teclado, "Nombre: ");
+        String propietario = leerTexto(teclado, "Propietario: ");
+        Especie especie = leerEspecie(teclado);
+        LocalDate nacimiento = leerFecha(teclado, "Fecha de nacimiento");
+        int peso = leerEntero(teclado, "Peso en gramos: ");
+        clinica.addMascota(new Mascota(id, nombre, propietario, especie, nacimiento, peso));
+        System.out.println("Mascota añadida.");
+    }
+
     public static void main(String[] args) {
         Path directorio = Path.of("datos");
         Scanner teclado = new Scanner(System.in);
@@ -77,6 +120,7 @@ public class Main {
             System.out.println("=== " + clinica.getNombre() + " ===");
             System.out.println("1. Ver veterinarios");
             System.out.println("2. Ver mascotas");
+            System.out.println("3. Dar de alta una mascota");
             System.out.println("0. Guardar y salir");
             opcion = leerEntero(teclado, "Opción: ");
             LocalDateTime ahora = LocalDateTime.now();
@@ -88,6 +132,9 @@ public class Main {
                     case 2:
                         verMascotas(clinica, ahora.toLocalDate());
                         break;
+                    case 3:
+                        altaMascota(teclado, clinica);
+                        break;
                     case 0:
                         GestorFicheros.guardar(clinica, directorio);
                         System.out.println("Datos guardados. Hasta pronto.");
@@ -97,6 +144,10 @@ public class Main {
                 }
             } catch (ArgumentoException e) {
                 System.out.println("Error: " + e.getMessage());
+
+            } catch (ClinicaException e) {
+                System.out.println("No permitido: " + e.getMessage());
+
             } catch (IOException e) {
                 System.out.println("Error de ficheros: " + e.getMessage());
             }
