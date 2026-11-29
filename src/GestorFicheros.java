@@ -5,6 +5,8 @@ import java.nio.file.Path;
 import java.io.FileInputStream;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
+import java.io.PrintWriter;
+import java.time.LocalDate;
 
 public class GestorFicheros {
 
@@ -57,4 +59,61 @@ public class GestorFicheros {
             throw new ClinicaException("El fichero de datos está dañado o es de otra versión");
         }
     }
+
+    private static final String RAYA =
+            "======================================================================";
+
+    private static String fecha(LocalDate d) {
+        return String.format("%02d/%02d/%d", d.getDayOfMonth(), d.getMonthValue(), d.getYear());
+    }
+
+    private static String tiempo(int minutos) {
+        return (minutos / 60) + " h " + (minutos % 60) + " min";
+    }
+
+    private static String porcentaje(double valor) {
+        return String.format("%.1f %%", valor).replace('.', ',');
+    }
+
+    public static void escribirInforme(Clinica clinica, LocalDate desde, LocalDate hasta,
+                                       Path fichero) throws IOException {
+        ArrayList<CitaVeterinaria> citas = clinica.historialEntre(desde, hasta);
+        int atendidas = 0;
+        int noPresentados = 0;
+        int canceladas = 0;
+        int minutos = 0;
+        int ingresos = 0;
+        for (CitaVeterinaria c : citas) {
+            if (c.getResultado() == Resultado.ATENDIDA) {
+                atendidas++;
+                minutos += c.getDuracion();
+                ingresos += c.ingreso();
+            } else if (c.getResultado() == Resultado.NO_PRESENTADO) {
+                noPresentados++;
+            } else {
+                canceladas++;
+            }
+        }
+        double tasa = 0;
+        if (atendidas + noPresentados > 0) {
+            tasa = 100.0 * noPresentados / (atendidas + noPresentados);
+        }
+
+        try (PrintWriter out = new PrintWriter(fichero.toFile())) {
+            out.println(RAYA);
+            out.println("INFORME DE ACTIVIDAD - " + clinica.getNombre());
+            out.println("Periodo: " + fecha(desde) + " a " + fecha(hasta));
+            out.println(RAYA);
+            out.println();
+            out.println("RESUMEN");
+            out.printf("  %-30s %12s%n", "Citas atendidas", atendidas);
+            out.printf("  %-30s %12s%n", "No presentados", noPresentados);
+            out.printf("  %-30s %12s%n", "Canceladas", canceladas);
+            out.printf("  %-30s %12s%n", "Tasa de no presentados", porcentaje(tasa));
+            out.printf("  %-30s %12s%n", "Tiempo atendido", tiempo(minutos));
+            out.printf("  %-30s %12s%n", "INGRESOS", Clinica.euros(ingresos));
+            // (aquí irán más secciones)
+        }
+    }
+
 }
