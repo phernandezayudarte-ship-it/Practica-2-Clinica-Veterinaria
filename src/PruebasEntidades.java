@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-public class Main {
+public class PruebasEntidades {
     public static void main(String[] args) throws Exception {
         Agenda agenda = new Agenda(LocalTime.of(9, 0), LocalTime.of(20, 0));
         LocalDate lunes = LocalDate.of(2026, 10, 19);
