@@ -144,6 +144,68 @@ public class GestorFicheros {
                 out.printf("  %-6s %-20s %9s %12s %10s %12s%n", v.getCodigo(), v.getNombre(),
                         atendidasV, tiempo(minutosV), porcentaje(ocupacion), Clinica.euros(ingresosV));
             }
+
+            int consultas = 0;
+            int ingresosConsultas = 0;
+            int cirugias = 0;
+            int ingresosCirugias = 0;
+            int perros = 0;
+            int gatos = 0;
+            int exoticos = 0;
+            for (CitaVeterinaria c : citas) {
+                if (c.getResultado() == Resultado.ATENDIDA) {
+                    if (c instanceof Cirugia) {
+                        cirugias++;
+                        ingresosCirugias += c.ingreso();
+                    } else {
+                        consultas++;
+                        ingresosConsultas += c.ingreso();
+                    }
+                    Especie especie = c.getMascota().getEspecie();
+                    if (especie == Especie.PERRO) {
+                        perros++;
+                    } else if (especie == Especie.GATO) {
+                        gatos++;
+                    } else {
+                        exoticos++;
+                    }
+                }
+            }
+
+            out.println();
+            out.println("CITAS ATENDIDAS POR TIPO");
+            out.printf("  %-12s %4d %12s%n", "Consulta", consultas, Clinica.euros(ingresosConsultas));
+            out.printf("  %-12s %4d %12s%n", "Cirugía", cirugias, Clinica.euros(ingresosCirugias));
+
+            out.println();
+            out.println("CITAS ATENDIDAS POR ESPECIE");
+            out.printf("  %-12s %4d%n", "Perro", perros);
+            out.printf("  %-12s %4d%n", "Gato", gatos);
+            out.printf("  %-12s %4d%n", "Exótico", exoticos);
+
+            Mascota mejor = null;
+            int mejorCitas = 0;
+            for (Mascota m : clinica.getMascotas()) {
+                int n = 0;
+                for (CitaVeterinaria c : citas) {
+                    if (c.getResultado() == Resultado.ATENDIDA
+                            && c.getMascota().getId().equals(m.getId())) {
+                        n++;
+                    }
+                }
+                if (n > mejorCitas) {
+                    mejor = m;
+                    mejorCitas = n;
+                }
+            }
+            out.println();
+            out.println("MASCOTA CON MÁS CITAS ATENDIDAS");
+            if (mejor == null) {
+                out.println("  Ninguna");
+            } else {
+                out.println("  " + mejor.getId() + " " + mejor + " - " + mejor.getPropietario()
+                        + ": " + mejorCitas + " citas");
+            }
         }
     }
 
